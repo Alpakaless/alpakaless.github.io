@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url, langMeta, type Lang } from '../i18n';
+import { slug } from '../lib';
+interface Props { posts: CollectionEntry<'blog'>[]; lang: Lang }
+const { posts, lang } = Astro.props;
+const fmt = (d: Date) => d.toLocaleDateString(langMeta[lang].locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+---
+<ul class="posts">
+  {posts.map((p) => (
+    <li>
+      <a href={url(lang, `/blog/${slug(p.id)}`)}>
+        <time datetime={p.data.data.toISOString()}>{fmt(p.data.data)}</time>
+        <span class="t">{p.data.titulo}</span>
+        <span class="r muted">{p.data.resumo}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .posts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--border); }
+  .posts li { border-bottom: 1px solid var(--border); }
+  .posts a { display: grid; grid-template-columns: 7rem 1fr; gap: .2rem 1.5rem; padding: 1.3rem .2rem; text-decoration: none; color: var(--text); }
+  .posts a:hover .t { color: var(--accent); }
+  time { font-size: .78rem; color: var(--muted); padding-top: .4rem; grid-row: span 2; }
+  .t { font-family: var(--serif); font-size: 1.6rem; line-height: 1.2; }
+  .r { font-size: .88rem; }
+  @media (max-width: 600px) { .posts a { grid-template-columns: 1fr; } time { grid-row: auto; padding: 0; } }
+</style>

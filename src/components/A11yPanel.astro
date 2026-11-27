@@ -1,0 +1,131 @@
+---
+import { useT, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+const toggles = [
+  ['contrast', 'a11y.contraste', 'a11y.contraste.d'],
+  ['font', 'a11y.fonte', 'a11y.fonte.d'],
+  ['spacing', 'a11y.espaco', 'a11y.espaco.d'],
+  ['links', 'a11y.links', 'a11y.links.d'],
+  ['motion', 'a11y.movimento', 'a11y.movimento.d'],
+] as const;
+---
+<dialog id="a11y-panel" aria-labelledby="a11y-title">
+  <form method="dialog" class="panel">
+    <div class="head">
+      <h2 id="a11y-title">{t('a11y.titulo')}</h2>
+      <button class="x" value="close" aria-label={t('a11y.fechar')}>✕</button>
+    </div>
+    <p class="muted intro">{t('a11y.intro')}</p>
+
+    <fieldset>
+      <legend>{t('a11y.tamanho')}</legend>
+      <div class="seg">
+        {['100', '112', '125', '150'].map((v) => (
+          <label><input type="radio" name="fs" value={v} /><span>{v === '112' ? (Astro.props.lang === 'en' ? '112.5' : '112,5') : v}%</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{t('a11y.tema')}</legend>
+      <div class="seg">
+        <label><input type="radio" name="theme" value="dark" /><span>{t('a11y.escuro')}</span></label>
+        <label><input type="radio" name="theme" value="light" /><span>{t('a11y.claro')}</span></label>
+      </div>
+    </fieldset>
+
+    <div class="toggles">
+      {toggles.map(([k, title, desc]) => (
+        <label class="tg">
+          <input type="checkbox" name={k} role="switch" />
+          <span class="txt"><strong>{t(title)}</strong><small class="muted">{t(desc)}</small></span>
+          <span class="sw" aria-hidden="true"></span>
+        </label>
+      ))}
+    </div>
+
+    <div class="foot">
+      <button type="button" class="btn" id="a11y-reset">{t('a11y.reset')}</button>
+      <button class="btn primary" value="close">{t('a11y.fechar')}</button>
+    </div>
+  </form>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const dlg = document.getElementById('a11y-panel');
+    const form = dlg.querySelector('form');
+    const KEYS = ['contrast', 'font', 'spacing', 'links', 'motion'];
+    const load = () => { try { return JSON.parse(localStorage.getItem('a11y') || '{}'); } catch { return {}; } };
+    const save = (o) => { try { localStorage.setItem('a11y', JSON.stringify(o)); } catch {} };
+    const apply = (o) => {
+      root.dataset.fs = o.fs || '100';
+      KEYS.forEach((k) => { if (o[k]) root.dataset[k] = 'on'; else delete root.dataset[k]; });
+    };
+    const sync = () => {
+      const o = load();
+      form.fs.value = o.fs || '100';
+      form.theme.value = root.dataset.theme === 'light' ? 'light' : 'dark';
+      KEYS.forEach((k) => (form[k].checked = !!o[k]));
+    };
+    form.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.name === 'theme') {
+        root.dataset.theme = el.value;
+        try { localStorage.setItem('theme', el.value); } catch {}
+        return;
+      }
+      const o = load();
+      o[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+      save(o); apply(o);
+    });
+    document.getElementById('a11y-reset').addEventListener('click', () => {
+      save({}); apply({});
+      root.dataset.theme = 'dark';
+      try { localStorage.removeItem('theme'); } catch {}
+      sync();
+    });
+    document.querySelectorAll('[data-open-a11y]').forEach((b) =>
+      b.addEventListener('click', () => { sync(); dlg.showModal(); })
+    );
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    document.addEventListener('themechange', sync);
+  })();
+</script>
+
+<style>
+  dialog { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0; width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
+  dialog::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: blur(3px); }
+  .panel { padding: 1.4rem 1.5rem 1.5rem; }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .head h2 { font-size: 2rem; margin: 0; }
+  .x { background: none; border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; cursor: pointer; font-size: 1rem; }
+  .x:hover { border-color: var(--accent); color: var(--accent); }
+  .intro { font-size: .85rem; margin: .4rem 0 1.2rem; }
+  fieldset { border: none; padding: 0; margin: 0 0 1.1rem; }
+  legend { font-family: var(--label); text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; color: var(--accent); margin-bottom: .5rem; padding: 0; }
+  .seg { display: flex; border: 1px solid var(--border); }
+  .seg label { flex: 1; position: relative; }
+  .seg label + label { border-left: 1px solid var(--border); }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: block; text-align: center; padding: .5rem .3rem; font-size: .85rem; }
+  .seg input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: -4px; }
+  .toggles { display: grid; border: 1px solid var(--border); }
+  .tg { display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem; cursor: pointer; position: relative; }
+  .tg + .tg { border-top: 1px solid var(--border); }
+  .tg:hover { background: var(--surface-2); }
+  .tg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .txt { flex: 1; display: flex; flex-direction: column; line-height: 1.4; }
+  .txt strong { font-weight: 600; font-size: .9rem; }
+  .txt small { font-size: .78rem; }
+  .sw { width: 40px; height: 22px; border-radius: 11px; background: var(--border); position: relative; flex: none; transition: background .2s; }
+  .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform .2s; }
+  .tg input:checked ~ .sw { background: var(--accent); }
+  .tg input:checked ~ .sw::after { transform: translateX(18px); background: var(--on-accent); }
+  .tg input:focus-visible ~ .sw { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .foot { display: flex; justify-content: space-between; gap: .6rem; margin-top: 1.3rem; flex-wrap: wrap; }
+  .foot .btn { cursor: pointer; }
+</style>

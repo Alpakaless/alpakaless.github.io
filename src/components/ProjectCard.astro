@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url, useT, type Lang } from '../i18n';
+import { slug } from '../lib';
+interface Props { p: CollectionEntry<'projetos'>; n?: number; lang: Lang }
+const { p, n, lang } = Astro.props;
+const t = useT(lang);
+const planejado = p.data.status === 'planejado';
+const status = t(`status.${p.data.status}`);
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const num = n ? roman[n - 1] ?? String(n) : '';
+---
+{planejado ? (
+  <div class="card proj soon">
+    <div class="top"><span class="n">{num}.</span><span class="status">{status}</span></div>
+    <h3>{p.data.titulo}</h3>
+    <p class="muted">{p.data.resumo}</p>
+  </div>
+) : (
+  <a class="card proj" href={url(lang, `/projetos/${slug(p.id)}`)}>
+    <div class="top"><span class="n">{num}.</span><span class="status on">● {status}</span></div>
+    <h3>{p.data.titulo} <span class="arrow" aria-hidden="true">↗</span></h3>
+    <p class="muted">{p.data.resumo}</p>
+    {p.data.stack.length > 0 && <ul class="tags">{p.data.stack.map((s) => <li>{s}</li>)}</ul>}
+  </a>
+)}
+<style>
+  .proj { display: block; text-decoration: none; color: inherit; min-height: 200px; transition: background .2s; }
+  a.proj:hover { background: var(--surface-2); }
+  a.proj:hover h3 { color: var(--accent); }
+  .top { display: flex; justify-content: space-between; margin-bottom: 2.2rem; font-size: .78rem; }
+  .n { font-family: var(--serif); font-size: 1.1rem; color: var(--muted); }
+  .status { color: var(--muted); }
+  .status.on { color: var(--green); }
+  h3 { font-size: 1.4rem; margin-bottom: .5rem; }
+  .arrow { color: var(--accent); }
+  .proj p { margin: 0; }
+  .soon { background: var(--bg); }
+  .soon h3 { color: var(--muted); }
+</style>

@@ -1,0 +1,195 @@
+---
+// Hero no estilo "desktop riced": barra de workspaces, terminal e fastfetch.
+import { pessoa, curriculoPdf, contato } from '../data/site';
+import { getProjetos, slug } from '../lib';
+import { url, asset, tr, useT, langMeta, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const projetos = await getProjetos(lang);
+const user = pessoa.usuario;
+// workspace N leva à seção numerada "0N" da página (01 Sobre ... 05 Contato)
+const workspaces = [
+  ['sobre', t('home.sobre.label')],
+  ['projetos', t('home.proj.label')],
+  ['formacao', t('home.form.label')],
+  ['blog', t('home.blog.label')],
+  ['contato', t('home.cta.label')],
+] as const;
+---
+<section class="desktop" aria-label={t('hero.aria')}>
+  <div class="waybar">
+    <nav class="ws" aria-label={t('hero.ws')}>
+      {workspaces.map(([id, label], i) => (
+        <a href={`#${id}`} data-ws={id} title={label}>
+          <b>{i + 1}</b><span class="sr">{label}</span>
+        </a>
+      ))}
+    </nav>
+    <div class="title" aria-hidden="true">kitty — ~/{user}</div>
+    <div class="status">
+      {pessoa.disponivel && <span class="g" title={t('hero.disponivel')}>●<span class="gl"> {t('hero.disponivel')}</span></span>}
+      <span class="b loc">{pessoa.local.split(',')[0]}</span>
+      <span class="y" id="clock" data-locale={langMeta[lang].locale}>--:--</span>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="win main">
+      <div class="wt"><span>kitty</span><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="term">
+        <p><span class="pr">{user}@arch</span>:<span class="path">~</span>$ <span class="cmd" data-type="whoami">whoami</span></p>
+        <h1 class="who">{pessoa.nome}</h1>
+        <p class="role"><span class="m">{tr(pessoa.cargo, lang).toLowerCase()}</span> · {pessoa.curso}</p>
+        <p class="pitch">{tr(pessoa.chamada, lang)}</p>
+        <p><span class="pr">{user}@arch</span>:<span class="path">~</span>$ {t('hero.acoes')}</p>
+        <div class="actions">
+          <a class="btn primary" href={asset(tr(curriculoPdf, lang))} download>{tr(curriculoPdf, lang)}</a>
+          <a class="btn" href="#projetos">{t('hero.projetos')}</a>
+          <a class="btn" href={`mailto:${contato.email}`}>{t('hero.contato')}</a>
+        </div>
+        <p class="last"><span class="pr">{user}@arch</span>:<span class="path">~</span>$ <span class="cursor"></span></p>
+      </div>
+    </div>
+
+    <div class="win fetch">
+      <div class="wt"><span>fastfetch</span></div>
+      <div class="ff">
+<pre class="logo" aria-hidden="true">       /\
+      /  \
+     /\   \
+    /      \
+   /   ,,   \
+  /   |  |  -\
+ /_-''    ''-_\</pre>
+        <dl>
+          <div><dt>user</dt><dd>{user}@arch</dd></div>
+          <div><dt>os</dt><dd>Arch Linux</dd></div>
+          <div><dt>lang</dt><dd>Rust · Python · PHP · JS</dd></div>
+          <div><dt>infra</dt><dd>Linux · Docker · {t('hero.redes')}</dd></div>
+          <div><dt>db</dt><dd>MySQL · PostgreSQL</dd></div>
+          <div><dt>cert</dt><dd>{t('hero.cert')}</dd></div>
+          <div><dt>uptime</dt><dd>{t('hero.uptime')}</dd></div>
+        </dl>
+        <div class="swatch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div class="win ls">
+      <div class="wt"><span>{t('hero.ls').replace('ls -l ', '')}</span></div>
+      <div class="term small">
+        <p><span class="pr">$</span> {t('hero.ls')}</p>
+        {projetos.map((p) => p.data.status === 'planejado'
+          ? <p class="dim">drwxr-xr-x  <span>???/</span>  {t('hero.embreve')}</p>
+          : <p><span class="perm">drwxr-xr-x</span>  <a href={url(lang, `/projetos/${slug(p.id)}`)}>{slug(p.id)}/</a>  <span class="muted">{p.data.resumo}</span></p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const c = document.getElementById('clock');
+    const tick = () => { if (c) c.textContent = new Date().toLocaleTimeString(c.dataset.locale, { hour: '2-digit', minute: '2-digit' }); };
+    tick(); setInterval(tick, 15000);
+
+    // workspace ativo acompanha a seção visível
+    const links = [...document.querySelectorAll('.ws a')];
+    const setOn = (id) => links.forEach((a) => {
+      const on = a.dataset.ws === id;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setOn(e.target.id); });
+      // de volta ao topo: nenhum workspace aceso
+      if (window.scrollY < 200) setOn(null);
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    window.addEventListener('scroll', () => { if (window.scrollY < 200) setOn(null); }, { passive: true });
+    const observe = () => links.forEach((a) => { const el = document.getElementById(a.dataset.ws); if (el) io.observe(el); });
+    // as seções vêm depois deste script no HTML: espera a página terminar de carregar
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
+  })();
+</script>
+
+<style>
+  .desktop {
+    position: relative; margin: 1.6rem auto 0; max-width: 1180px; padding: 0 20px;
+  }
+  .desktop::before {
+    content: ''; position: absolute; inset: -80px 0 -40px; z-index: -1; pointer-events: none;
+    -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent); mask-image: radial-gradient(closest-side, #000 50%, transparent);
+    background:
+      radial-gradient(45% 55% at 75% 35%, color-mix(in srgb, var(--accent) 24%, transparent), transparent),
+      radial-gradient(40% 50% at 25% 70%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent);
+  }
+  .waybar {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: .35rem .5rem; font-size: .78rem;
+  }
+  .ws { display: flex; gap: .3rem; flex-wrap: wrap; }
+  .ws a { display: flex; justify-content: center; min-width: 26px; border-radius: 6px; background: var(--surface-2); color: var(--muted); text-decoration: none; transition: background .2s, color .2s; }
+  .ws a:hover { color: var(--text); }
+  .ws a.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .ws b { font-weight: 700; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .title { color: var(--muted); }
+  .status { display: flex; gap: 1rem; padding-right: .4rem; }
+  .g { color: var(--green); } .b { color: var(--blue); } .y { color: var(--yellow); } .m { color: var(--accent); }
+
+  .tiles {
+    display: grid; gap: 12px; margin-top: 12px;
+    grid-template-columns: 1.45fr 1fr;
+    grid-template-areas: 'main fetch' 'main ls';
+  }
+  .win { background: color-mix(in srgb, var(--surface) 94%, transparent); border: 2px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .win.main { grid-area: main; border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 24px 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .fetch { grid-area: fetch; } .ls { grid-area: ls; }
+  .wt { display: flex; justify-content: space-between; padding: .3rem .9rem; font-size: .72rem; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--border); }
+  .dots { display: flex; gap: 5px; align-items: center; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+  .dots i:first-child { background: var(--accent-2); }
+
+  .term { padding: 1.3rem 1.5rem 1.4rem; }
+  .term p { margin: 0 0 .2rem; }
+  .pr { color: var(--green); } .path { color: var(--blue); }
+  .who { font-family: var(--mono); font-weight: 800; font-size: clamp(2rem, 5vw, 3.3rem); letter-spacing: -0.03em; color: var(--accent-2); margin: .6rem 0 .3rem; line-height: 1.05; }
+  .role { color: var(--muted); }
+  .pitch { font-size: 1.05rem; color: var(--text); margin: 1rem 0 1.3rem !important; max-width: 36ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .7rem 0 1.2rem; }
+  .actions .btn { font-family: var(--mono); text-transform: none; letter-spacing: 0; font-size: .85rem; padding: .45rem .9rem; border-radius: 6px; }
+  .cursor { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--text); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .ff { display: flex; gap: 1.3rem; padding: 1.1rem 1.3rem; align-items: flex-start; flex-wrap: wrap; }
+  .logo { margin: 0; padding: 0; border: none; background: none !important; color: var(--blue); font-size: .72rem; line-height: 1.2; }
+  dl { margin: 0; font-size: .82rem; line-height: 1.65; }
+  dl div { display: flex; gap: .6rem; }
+  dt { color: var(--accent); min-width: 3.6rem; font-weight: 700; }
+  dd { margin: 0; }
+  .swatch { display: flex; gap: 4px; width: 100%; }
+  .swatch i { width: 22px; height: 12px; border-radius: 2px; }
+  .swatch i:nth-child(1) { background: #f38ba8; } .swatch i:nth-child(2) { background: #fab387; } .swatch i:nth-child(3) { background: #f9e2af; }
+  .swatch i:nth-child(4) { background: #a6e3a1; } .swatch i:nth-child(5) { background: #89b4fa; } .swatch i:nth-child(6) { background: #cba6f7; }
+
+  .small { font-size: .8rem; padding: 1rem 1.3rem; }
+  .small p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .perm { color: var(--accent-2); }
+  .small a { color: var(--yellow); font-weight: 700; text-decoration: none; }
+  .small a:hover { text-decoration: underline; }
+  .dim { color: var(--muted); opacity: .6; }
+
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: 1fr; grid-template-areas: 'main' 'fetch' 'ls'; }
+    .title { display: none; }
+  }
+  @media (max-width: 480px) {
+    .loc, .gl { display: none; }
+    .waybar { flex-wrap: nowrap; }
+    .ws { flex-wrap: nowrap; gap: .2rem; }
+    .ws a { min-width: 22px; }
+    .term { padding: 1rem 1.1rem; }
+  }
+</style>

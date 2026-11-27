@@ -1,0 +1,107 @@
+---
+// Formulário de contato. Como o site é estático (sem servidor), o envio usa o
+// FormSubmit (formsubmit.co), serviço gratuito que repassa a mensagem por e-mail.
+// Na PRIMEIRA mensagem, o FormSubmit manda um e-mail de ativação para você:
+// é só clicar em "Activate Form". Depois disso as mensagens chegam direto.
+import { contato } from '../data/site';
+import { useT, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const endpoint = `https://formsubmit.co/ajax/${contato.formEndpoint ?? contato.email}`;
+const uid = Math.random().toString(36).slice(2, 7);
+---
+<form class="cform" action={endpoint} method="POST" data-contact novalidate
+  data-sending={t('form.enviando')} data-ok={t('form.ok')} data-err={t('form.erro')} data-req={t('form.obrigatorio')} data-mail={contato.email}>
+  <div class="row2">
+    <label>
+      <span>{t('form.nome')}</span>
+      <input name="name" type="text" autocomplete="name" required maxlength="100" />
+    </label>
+    <label>
+      <span>{t('form.email')}</span>
+      <input name="email" type="email" autocomplete="email" required maxlength="200" />
+    </label>
+  </div>
+  <label>
+    <span>{t('form.assunto')}</span>
+    <input name="_subject" type="text" required maxlength="150" placeholder={t('form.assunto.ph')} />
+  </label>
+  <label>
+    <span>{t('form.mensagem')}</span>
+    <textarea name="message" rows="6" required maxlength="5000"></textarea>
+  </label>
+  <!-- armadilha para robôs: pessoas não veem este campo -->
+  <input class="honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <input type="hidden" name="_template" value="table" />
+  <input type="hidden" name="_language" value={lang} />
+  <div class="actions">
+    <button class="btn primary" type="submit">{t('form.enviar')}</button>
+    <p class="status" role="status" aria-live="polite" id={`status-${uid}`}></p>
+  </div>
+</form>
+
+<script is:inline>
+  document.querySelectorAll('form[data-contact]').forEach((form) => {
+    if (form.dataset.bound) return;
+    form.dataset.bound = '1';
+    const status = form.querySelector('.status');
+    const btn = form.querySelector('button[type=submit]');
+    const label = btn.textContent;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'status';
+      if (!form.checkValidity()) {
+        status.textContent = form.dataset.req;
+        status.classList.add('err');
+        form.querySelector(':invalid')?.focus();
+        return;
+      }
+      btn.disabled = true; btn.textContent = form.dataset.sending;
+      const data = Object.fromEntries(new FormData(form));
+      data._replyto = data.email;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || res.status);
+        form.reset();
+        status.textContent = form.dataset.ok;
+        status.classList.add('ok');
+      } catch {
+        status.innerHTML = '';
+        status.append(form.dataset.err + ' ');
+        const a = document.createElement('a');
+        a.href = 'mailto:' + form.dataset.mail; a.textContent = form.dataset.mail;
+        status.append(a, '.');
+        status.classList.add('err');
+      } finally {
+        btn.disabled = false; btn.textContent = label;
+      }
+    });
+  });
+</script>
+
+<style>
+  .cform { display: grid; gap: 1.1rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  label { display: grid; gap: .4rem; }
+  label span { font-family: var(--label); text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; color: var(--muted); }
+  input, textarea {
+    font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    padding: .75rem .9rem; border-radius: 0; width: 100%; resize: vertical;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .actions .btn { cursor: pointer; }
+  .actions .btn:disabled { opacity: .6; cursor: wait; }
+  .status { margin: 0; font-size: .88rem; }
+  .status.ok { color: var(--green); }
+  .status.err { color: var(--accent-2); }
+  @media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
+</style>

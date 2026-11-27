@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import { contato, curriculoPdf } from '../../data/site';
+import ContactForm from '../../components/ContactForm.astro';
+import { langPaths, getLang, url, asset, tr, useT } from '../../i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const canais = [
+  { nome: 'E-mail', valor: contato.email, href: `mailto:${contato.email}`, dica: t('contato.email.dica') },
+  { nome: 'LinkedIn', valor: contato.linkedin.replace(/^https?:\/\/(www\.)?/, ''), href: contato.linkedin, dica: t('contato.linkedin.dica') },
+  { nome: 'GitHub', valor: contato.github.replace(/^https?:\/\//, ''), href: contato.github, dica: t('contato.github.dica') },
+];
+---
+<Base lang={lang} title={t('contato.h1')}>
+  <div class="wrap page">
+  <p class="eyebrow">{t('contato.eyebrow')}</p>
+  <h1>{t('contato.h1')}</h1>
+  <p class="muted">{t('contato.sub')}</p>
+  <div class="cgrid">
+    <ContactForm lang={lang} />
+    <div>
+      <div class="list">
+        {canais.map((c) => (
+          <a class="card canal" href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+            <span class="nome">{c.nome}</span>
+            <span class="mono valor">{c.valor}</span>
+            <span class="muted dica">{c.dica}</span>
+          </a>
+        ))}
+      </div>
+      <p style="margin-top:1.5rem" class="btns">
+        <a class="btn" href={asset(tr(curriculoPdf, lang))} download>{t('cv.baixar')}</a>
+      </p>
+    </div>
+  </div>
+  </div>
+</Base>
+
+<style>
+  .cgrid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; margin-top: 2rem; align-items: start; }
+  @media (max-width: 860px) { .cgrid { grid-template-columns: 1fr; } }
+  .canal .nome { grid-row: auto !important; }
+  .canal { display: grid; grid-template-columns: 1fr; gap: .1rem 1rem; text-decoration: none; color: inherit; }
+  .canal:hover { border-color: var(--accent); }
+  .nome { font-weight: 600; grid-row: span 2; }
+  .valor { color: var(--accent); font-size: .9rem; word-break: break-all; }
+  .dica { font-size: .85rem; }
+  @media (max-width: 480px) { .canal { grid-template-columns: 1fr; } .nome { grid-row: auto; } }
+</style>

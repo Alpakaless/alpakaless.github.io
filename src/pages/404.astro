@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, useT } from '../i18n';
+const t = useT('pt');
+---
+<Base lang="pt" title="404">
+  <div class="wrap page">
+  <p class="eyebrow">curl -I</p>
+  <h1>404</h1>
+  <p class="muted">{t('404.texto')} <a href={url('pt', '/')}>{t('404.voltar')}</a>.</p>
+  <p class="muted" lang="en">This page doesn't exist. <a href={url('en', '/')}>Back to home</a>.</p>
+  <p class="muted" lang="es">Esta página no existe. <a href={url('es', '/')}>Volver al inicio</a>.</p>
+  </div>
+</Base>

@@ -1,0 +1,130 @@
+---
+import Base from '../../layouts/Base.astro';
+import Desktop from '../../components/Desktop.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import PostList from '../../components/PostList.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { pessoa, contato, habilidades, certificacoes, formacoes, curriculoPdf } from '../../data/site';
+import { getProjetos, getPosts } from '../../lib';
+import { langPaths, getLang, url, asset, tr, useT } from '../../i18n';
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const t = useT(lang);
+const projetos = await getProjetos(lang);
+const posts = (await getPosts(lang)).slice(0, 3);
+const skills = habilidades.slice(0, -1).flatMap((h) => h.itens.map((i) => tr(i, lang)));
+---
+<Base lang={lang}>
+    <div id="topo"><Desktop lang={lang} /></div>
+
+  <div class="marquee" role="region" aria-label={t('skills.aria')}>
+    <div class="track">
+      {[0, 1].map((k) => (
+        <ul aria-hidden={k === 1 ? 'true' : undefined}>{skills.map((s) => <li>{s}</li>)}</ul>
+      ))}
+    </div>
+  </div>
+
+  <section id="sobre" class="section wrap" style="border-top:none">
+    <p class="label"><span class="num">01</span> {t('home.sobre.label')}</p>
+    <div class="split">
+      <h2 set:html={t('home.sobre.h2')} />
+      <div>
+        <p>{tr(pessoa.apresentacao, lang)}</p>
+        <p><a href={url(lang, '/sobre')}>{t('home.sobre.mais')}</a></p>
+      </div>
+    </div>
+    <div class="stats">
+      <div><strong>2027</strong><span>{t('home.stat.formatura')}</span></div>
+      <div><strong>Rust</strong><span>{t('home.stat.rust')}</span></div>
+      <div><strong>{certificacoes.length}</strong><span>{t('home.stat.cert')}</span></div>
+      <div><strong>3</strong><span>{t('home.stat.idiomas')}</span></div>
+    </div>
+  </section>
+
+  <section id="projetos" class="section wrap">
+    <p class="label"><span class="num">02</span> {t('home.proj.label')}</p>
+    <h2 set:html={t('home.proj.h2')} />
+    <div class="grid2">{projetos.map((p, i) => <ProjectCard p={p} n={i + 1} lang={lang} />)}</div>
+  </section>
+
+  <section id="formacao" class="section wrap">
+    <p class="label"><span class="num">03</span> {t('home.form.label')}</p>
+    <h2 set:html={t('home.form.h2')} />
+    <div class="grid2">
+      {formacoes.map((f) => (
+        <div class="card"><p class="kicker">{tr(f.periodo, lang)}</p><h3>{tr(f.curso, lang)}</h3><p class="muted">{f.instituicao}</p></div>
+      ))}
+      {certificacoes.map((c) => (
+        <div class="card"><p class="kicker">{c.ano}</p><h3>{tr(c.nome, lang)}</h3><p class="muted">{c.emissor}{c.link && <> · <a href={c.link} target="_blank" rel="noopener">{t('cv.credencial')}</a></>}</p></div>
+      ))}
+    </div>
+    <p class="btns" style="margin-top:1.6rem"><a class="btn" href={url(lang, '/curriculo')}>{t('home.form.cv')}</a></p>
+  </section>
+
+  <section id="blog" class="section wrap">
+    <p class="label"><span class="num">04</span> {t('home.blog.label')}</p>
+    <h2 set:html={t('home.blog.h2')} />
+    <PostList posts={posts} lang={lang} />
+    <p style="margin-top:1.5rem"><a href={url(lang, '/blog')}>{t('home.blog.todos')}</a></p>
+  </section>
+
+  <section id="contato" class="section wrap cta">
+    <p class="label"><span class="num">05</span> {t('home.cta.label')}</p>
+    <div class="cta-grid">
+      <div>
+        <h2 class="big" set:html={t('home.cta.h2')} />
+        <p class="muted">{t('home.cta.sub')}</p>
+        <a class="mail" href={`mailto:${contato.email}`}>{contato.email}</a>
+        <p class="muted small">{t('form.ou')}</p>
+        <div class="btns">
+          <a class="btn" href={contato.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn" href={contato.github} target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href={asset(tr(curriculoPdf, lang))} download>{t('cv.baixar')}</a>
+        </div>
+      </div>
+      <ContactForm lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .marquee { margin-top: 3.5rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; }
+  .track { display: flex; width: max-content; animation: scroll 50s linear infinite; }
+  .marquee:hover .track { animation-play-state: paused; }
+  .marquee ul { display: flex; list-style: none; margin: 0; padding: 0; }
+  .marquee li { font-family: var(--label); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; padding: 1rem 1.6rem; white-space: nowrap; display: flex; align-items: center; gap: 3.2rem; }
+  .marquee li::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: -1.6rem; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  .section:first-of-type { border-top: none; }
+  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: start; }
+  .split h2 { margin-top: 0; }
+  .split p { margin-top: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); margin-top: 3rem; }
+  .stats div { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; }
+  .stats div + div { border-left: 1px solid var(--border); }
+  .stats strong { font-family: var(--serif); font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--text); }
+  .stats span { font-family: var(--label); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--muted); margin-top: .6rem; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .grid2 > :global(.card) { border: none; }
+  .kicker { font-size: .78rem; color: var(--accent); margin: 0 0 .6rem; }
+  .grid2 h3 { margin-bottom: .3rem; }
+  .grid2 p { margin-bottom: 0; }
+
+  .cta { text-align: left; }
+  .big { font-size: clamp(2.8rem, 6vw, 4.6rem); }
+  .cta-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 3.5rem; align-items: start; }
+  .small { font-size: .8rem; margin: 0 0 .6rem; }
+  .mail { display: inline-block; font-size: clamp(1rem, 2.4vw, 1.3rem); margin: .6rem 0 1.6rem; word-break: break-all; }
+
+  @media (max-width: 760px) {
+    .split, .grid2, .cta-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .cta-grid { gap: 2.5rem; }
+    .grid2 { gap: 1px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stats div:nth-child(3) { border-left: none; }
+    .stats div:nth-child(n+3) { border-top: 1px solid var(--border); }
+  }
+</style>

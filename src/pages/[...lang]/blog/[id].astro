@@ -1,0 +1,31 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { getPosts, slug } from '../../../lib';
+import { langs, defaultLang, url, useT, langMeta, type Lang } from '../../../i18n';
+export async function getStaticPaths() {
+  const out = [];
+  for (const l of langs) {
+    for (const p of await getPosts(l)) {
+      out.push({ params: { lang: l === defaultLang ? undefined : l, id: slug(p.id) }, props: { p, lang: l } });
+    }
+  }
+  return out;
+}
+const { p, lang } = Astro.props as { p: any; lang: Lang };
+const t = useT(lang);
+const { Content } = await render(p);
+const data = p.data.data.toLocaleDateString(langMeta[lang].locale, { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// posts têm nomes diferentes em cada idioma: o seletor leva para a lista do blog
+const altPaths = Object.fromEntries(langs.filter((l) => l !== lang).map((l) => [l, url(l, '/blog')]));
+---
+<Base lang={lang} title={p.data.titulo} description={p.data.resumo} altPaths={altPaths}>
+  <div class="wrap page">
+  <article>
+    <p class="eyebrow">{data}{p.data.tags.length > 0 && ` · ${p.data.tags.map((x: string) => '#' + x).join(' ')}`}</p>
+    <h1>{p.data.titulo}</h1>
+    <div class="prose"><Content /></div>
+  </article>
+  <p style="margin-top:3rem"><a href={url(lang, '/blog')}>{t('blog.voltar')}</a></p>
+  </div>
+</Base>
