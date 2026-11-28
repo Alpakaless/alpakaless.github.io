@@ -7,7 +7,7 @@ import type { T } from '../i18n';
 
 export const pessoa = {
   nome: 'Gustavo de Almeida',
-  usuario: 'gustavo', // aparece no terminal do topo: gustavo@arch
+  usuario: 'alpaka', // aparece no terminal do topo: alpaka@arch
   cargo: { pt: 'Programador & Sysadmin', en: 'Developer & Sysadmin', es: 'Programador & Sysadmin' } as T,
   local: 'São Bernardo do Campo, SP',
   curso: 'ADS @ Fatec SCS',
