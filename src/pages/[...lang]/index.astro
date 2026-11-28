@@ -65,7 +65,7 @@ const skills = habilidades.slice(0, -1).flatMap((h) => h.itens.map((i) => tr(i, 
   <section id="blog" class="section wrap">
     <p class="label"><span class="num">04</span> {t('home.blog.label')}</p>
     <h2 set:html={t('home.blog.h2')} />
-    <PostList posts={posts} lang={lang} />
+    {posts.length ? <PostList posts={posts} lang={lang} /> : <p class="muted">{t('blog.vazio')}</p>}
     <p style="margin-top:1.5rem"><a href={url(lang, '/blog')}>{t('home.blog.todos')}</a></p>
   </section>
 

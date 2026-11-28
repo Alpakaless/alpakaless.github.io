@@ -1,0 +1,49 @@
+# Configuração do editor do blog (Sveltia CMS), aberto em /admin.
+# Cada post salvo vira um commit no repositório, e o GitHub Actions publica o site.
+# Só entra quem tiver um token do GitHub com permissão de escrita neste repositório.
+
+backend:
+  name: github
+  repo: Alpakaless/alpakaless.github.io
+  branch: main
+  auth_methods: [token]
+  commit_messages:
+    create: "Blog: novo post \"{{slug}}\""
+    update: "Blog: atualiza \"{{slug}}\""
+    delete: "Blog: remove \"{{slug}}\""
+    uploadMedia: "Blog: envia imagem \"{{path}}\""
+    deleteMedia: "Blog: remove imagem \"{{path}}\""
+
+site_url: https://alpakaless.github.io
+display_url: https://alpakaless.github.io
+
+media_folder: public/blog/imagens
+public_folder: /blog/imagens
+
+# Português é o idioma principal. Inglês e espanhol são opcionais em cada post.
+i18n:
+  structure: multiple_folders
+  locales: [pt, en, es]
+  default_locale: pt
+  initial_locales: default
+
+collections:
+  - name: blog
+    label: Posts do blog
+    label_singular: Post
+    folder: src/content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: "{{slug}}"
+    identifier_field: titulo
+    summary: "{{titulo}} ({{data}})"
+    sortable_fields: [data, titulo]
+    fields:
+      - { name: titulo, label: Título, widget: string, i18n: true }
+      - { name: resumo, label: Resumo (aparece na lista de posts), widget: text, i18n: true }
+      - { name: data, label: Data, widget: datetime, time_format: false, format: YYYY-MM-DD, i18n: duplicate }
+      - { name: tags, label: Tags, widget: list, required: false, default: [], i18n: duplicate }
+      - { name: rascunho, label: Rascunho (não aparece no site), widget: boolean, default: false, i18n: duplicate }
+      - { name: body, label: Texto, widget: markdown, i18n: true }

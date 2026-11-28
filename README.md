@@ -50,7 +50,9 @@ Projetos com `status: planejado` aparecem como "em breve" e não ganham página 
 
 ### Novo post
 
-Crie `src/content/blog/pt/titulo-do-post.md` com `titulo`, `resumo`, `data` e `tags`. Use `rascunho: true` para não publicar ainda.
+Pelo navegador: abra https://alpakaless.github.io/admin/ (editor Sveltia CMS, configurado em `public/admin/config.yml`). O login é por token do GitHub, então só quem tem permissão de escrita no repositório consegue publicar. Cada post salvo vira um commit na `main` e o site se atualiza em uns 2 minutos. Imagens vão para `public/blog/imagens/`.
+
+Pelo código: crie `src/content/blog/pt/titulo-do-post.md` com `titulo`, `resumo`, `data` e `tags`. Use `rascunho: true` para não publicar ainda.
 
 ## Acessibilidade
 
