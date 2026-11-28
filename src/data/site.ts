@@ -33,8 +33,8 @@ export const contato = {
   formEndpoint: 'b875be55a6db788c4e6642d53ae7fefa' as string | undefined,
 };
 
-// Coloque o PDF em public/ com estes nomes (pode ser o mesmo arquivo nos três)
-export const curriculoPdf: T = { pt: 'curriculo.pdf', en: 'curriculo.pdf', es: 'curriculo.pdf' };
+// PDFs em public/: curriculo.pdf (português) e resume.pdf (inglês, usado também em es)
+export const curriculoPdf: T = { pt: 'curriculo.pdf', en: 'resume.pdf', es: 'resume.pdf' };
 
 export const habilidades: { grupo: T; itens: (string | T)[] }[] = [
   {

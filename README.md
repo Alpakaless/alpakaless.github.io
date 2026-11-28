@@ -22,7 +22,7 @@ O site existe em português (raiz `/`), inglês (`/en/`) e espanhol (`/es/`).
 | Textos fixos da interface (menus, títulos, página Sobre, painel de acessibilidade) | `src/i18n.ts` |
 | Projetos | `src/content/projetos/{pt,en,es}/*.md` (mesmo nome de arquivo nos três idiomas) |
 | Posts do blog | `src/content/blog/{pt,en,es}/*.md` (um post pode existir em um idioma só) |
-| Currículo em PDF | `public/curriculo.pdf` (nome configurável por idioma em `site.ts`) |
+| Currículo em PDF | `public/curriculo.pdf` (pt) e `public/resume.pdf` (en/es), configurável em `site.ts` |
 | Cores, fontes e modos de acessibilidade | `src/styles/global.css` |
 | Topo estilo desktop (terminal, fastfetch) | `src/components/Desktop.astro` |
 
