@@ -76,7 +76,7 @@ Para quem conhece Vue, a comparação ajuda:
             ├── projetos/index.astro
             ├── projetos/[id].astro /projetos/risotto  (uma página por .md)
             ├── blog/index.astro
-            └── blog/[id].astro     /blog/ola-mundo
+            └── blog/[id].astro     /blog/nome-do-post
 ```
 
 ---
@@ -163,7 +163,7 @@ Isso é **CI/CD de verdade**. Vale citar em entrevista de DevOps: "o deploy do m
 | Mudar o texto da página Sobre | `src/i18n.ts` → chaves `sobre.p1`, `sobre.p2`, `sobre.p3` |
 | Adicionar uma skill | `src/data/site.ts` → `habilidades` |
 | Adicionar um projeto | criar `src/content/projetos/{pt,en,es}/nome.md` (veja o README) |
-| Escrever um post | criar `src/content/blog/pt/nome-do-post.md` |
+| Escrever um post | abrir https://alpakaless.github.io/admin/ e entrar com o token do GitHub (ou criar `src/content/blog/pt/nome-do-post.md`) |
 | Trocar o currículo | substituir `public/curriculo.pdf` (pt) e `public/resume.pdf` (en/es) |
 | Mudar cores | `src/styles/global.css` → variáveis no `:root` |
 | Publicar | `git add . && git commit -m "..." && git push`, e o Actions faz o resto |
